@@ -1,0 +1,15 @@
+node_modules
+.cache
+.git
+*.log
+.env
+.env.*
+!.env.example
+cache
+artifacts
+test
+docs
+scripts
+contracts
+hardhat.config.js
+README.md

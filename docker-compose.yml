@@ -1,0 +1,24 @@
+services:
+  # Frontend - Production React app served by nginx
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    ports:
+      - "8080:80"
+    environment:
+      - REACT_APP_CHAIN_ID=${CHAIN_ID:-137}
+      - REACT_APP_RPC_URL=${RPC_URL:-https://polygon-rpc.com}
+    restart: unless-stopped
+
+  # Local blockchain node (for development/testing only)
+  hardhat-node:
+    build:
+      context: .
+      dockerfile: Dockerfile.node
+    ports:
+      - "8545:8545"
+    volumes:
+      - ./cache/hardhat:/app/cache
+    profiles:
+      - dev  # Only starts with: docker-compose --profile dev up

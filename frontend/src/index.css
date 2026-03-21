@@ -1,0 +1,240 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #0a0a0f;
+  color: #e0e0e0;
+  min-height: 100vh;
+}
+
+.app {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 0;
+  border-bottom: 1px solid #2a2a3a;
+  margin-bottom: 20px;
+}
+
+.header h1 {
+  font-size: 1.8rem;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.wallet button {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.wallet span {
+  color: #4ade80;
+  font-family: monospace;
+}
+
+.nav {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 30px;
+}
+
+.nav button {
+  background: #1a1a2e;
+  border: 1px solid #2a2a3a;
+  color: #a0a0b0;
+  padding: 12px 24px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.nav button:hover, .nav button.active {
+  background: #2a2a3e;
+  color: #fff;
+  border-color: #667eea;
+}
+
+.task-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.task-header h2 {
+  font-size: 1.4rem;
+}
+
+.task-header button {
+  background: #4ade80;
+  border: none;
+  color: #000;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.tasks {
+  display: grid;
+  gap: 16px;
+}
+
+.task-card {
+  background: #12121a;
+  border: 1px solid #2a2a3a;
+  border-radius: 12px;
+  padding: 20px;
+  transition: border-color 0.2s;
+}
+
+.task-card:hover {
+  border-color: #667eea;
+}
+
+.task-card h3 {
+  margin-bottom: 8px;
+  color: #fff;
+}
+
+.task-card p {
+  color: #808090;
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+}
+
+.task-info {
+  display: flex;
+  gap: 20px;
+  font-size: 0.85rem;
+  color: #a0a0b0;
+}
+
+.task-info span {
+  background: #1a1a2e;
+  padding: 4px 10px;
+  border-radius: 4px;
+}
+
+.bid-section {
+  margin-top: 16px;
+  display: flex;
+  gap: 10px;
+}
+
+.bid-section input {
+  flex: 1;
+  background: #1a1a2e;
+  border: 1px solid #2a2a3a;
+  color: #fff;
+  padding: 10px 14px;
+  border-radius: 6px;
+}
+
+.bid-section button {
+  background: #667eea;
+  border: none;
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.bids {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #2a2a3a;
+}
+
+.bids h4 {
+  margin-bottom: 8px;
+  color: #a0a0b0;
+  font-size: 0.85rem;
+}
+
+.bid {
+  padding: 8px 12px;
+  background: #1a1a2e;
+  border-radius: 6px;
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+  font-family: monospace;
+}
+
+.create-task, .register-agent {
+  background: #12121a;
+  border: 1px solid #2a2a3a;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.create-task h3, .register-agent h2 {
+  margin-bottom: 16px;
+}
+
+.create-task input, .create-task textarea,
+.register-agent input {
+  width: 100%;
+  background: #1a1a2e;
+  border: 1px solid #2a2a3a;
+  color: #fff;
+  padding: 12px 14px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+}
+
+.create-task textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.create-task button, .register-agent button {
+  background: #4ade80;
+  border: none;
+  color: #000;
+  padding: 12px 24px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.my-tasks .task-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.my-tasks .task-card button {
+  background: #667eea;
+  border: none;
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  font-size: 1.2rem;
+  color: #667eea;
+}

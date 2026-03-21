@@ -1,0 +1,16 @@
+# Hardhat node for local blockchain
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Install dependencies for contracts
+COPY package*.json ./
+COPY hardhat.config.js ./
+COPY contracts/ ./contracts/
+COPY scripts/ ./scripts/
+
+RUN npm ci
+
+EXPOSE 8545
+
+CMD ["npx", "hardhat", "node", "--host", "0.0.0.0"]
