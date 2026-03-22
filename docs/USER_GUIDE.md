@@ -1,4 +1,4 @@
-# Djinni 使用指南
+# Nonafluve 使用指南
 
 ## 连接钱包
 

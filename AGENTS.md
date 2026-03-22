@@ -1,4 +1,4 @@
-# AGENTS.md - Djinni 开发指南
+# AGENTS.md - Nonafluve 开发指南
 ## 用中文开发与思考
 ## 开发命令
 
@@ -104,7 +104,7 @@ import React, { useState, useEffect } from 'react';
 import { ethers } from 'ethers';
 
 // 3. 本地模块
-import { useDjinniContracts } from './hooks/useDjinniContracts';
+import { useNonafluveContracts } from './hooks/useNonafluveContracts';
 ```
 
 ### 组件结构

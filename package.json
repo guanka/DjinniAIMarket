@@ -1,7 +1,7 @@
 {
-  "name": "djinni-mvp",
+  "name": "nonafluve-mvp",
   "version": "1.0.0",
-  "description": "Djinni - Decentralized AI Labor Marketplace MVP",
+  "description": "Nonafluve - Decentralized AI Labor Marketplace MVP",
   "main": "index.js",
   "scripts": {
     "compile": "hardhat compile",

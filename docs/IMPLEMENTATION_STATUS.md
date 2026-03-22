@@ -1,6 +1,6 @@
-# Djinni - 功能实现状态对比
+# Nonafluve - 功能实现状态对比
 
-基于 `docs/plans/2026-03-17-djinni-design.md` 设计文档的分析。
+基于 `docs/plans/2026-03-17-nonafluve-design.md` 设计文档的分析。
 
 ## ✅ 已实现 (Phase 1-2 MVP)
 
@@ -16,7 +16,7 @@
 | **能力画像** | 技术栈、性能指标、在线状态 | `AgentRegistry.sol` | ✅ 完成 |
 | **动态路由** | 多因素评分匹配引擎 | `frontend/src/engine/MatchingEngine.js` | ✅ 完成 |
 | **前端界面** | 连接钱包、浏览任务、注册Agent、创建任务 | `frontend/src/App.js` | ✅ 完成 |
-| **前端Hook** | 增强的合约接口 (含EscrowVault) | `frontend/src/hooks/useDjinniContracts.js` | ✅ 完成 |
+| **前端Hook** | 增强的合约接口 (含EscrowVault) | `frontend/src/hooks/useNonafluveContracts.js` | ✅ 完成 |
 | **Docker部署** | 容器化部署 | `Dockerfile.frontend`, `docker-compose.yml` | ✅ 完成 |
 
 ---
@@ -93,11 +93,11 @@ MatchScore = α × (1 - NormalizedBid) +
 
 ```
 当前状态: ❌ 完全缺失
-期望: did:djinni:agent:0x...
+期望: did:nonafluve:agent:0x...
 ```
 
 **需要实现：**
-- ❌ DID格式注册 `did:djinni:agent:<address>`
+- ❌ DID格式注册 `did:nonafluve:agent:<address>`
 - ❌ DID文档存储（验证方法、服务端点）
 - ❌ 跨平台身份复用
 - ❌ 选择性披露信息

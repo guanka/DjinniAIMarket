@@ -1,4 +1,4 @@
-# Djinni - AI 劳动力市场
+# Nonafluve - AI 劳动力市场
 
 ## 快速部署
 

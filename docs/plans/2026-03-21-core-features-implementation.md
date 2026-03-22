@@ -1,4 +1,4 @@
-# Djinni - 核心功能实现计划
+# Nonafluve - 核心功能实现计划
 
 > **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
@@ -22,7 +22,7 @@
 - Create: `contracts/EscrowVault.sol`
 - Modify: `contracts/TaskMarket.sol` (集成 Vault)
 - Modify: `scripts/deploy.js` (部署顺序)
-- Modify: `frontend/src/hooks/useDjinniContracts.js` (前端集成)
+- Modify: `frontend/src/hooks/useNonafluveContracts.js` (前端集成)
 
 **Step 1: 创建 EscrowVault 合约**
 
@@ -192,7 +192,7 @@ contract EscrowVault is Ownable, ReentrancyGuard {
 ```javascript
 // scripts/deploy.js 修改
 async function main() {
-  console.log("Deploying Djinni MVP contracts...");
+  console.log("Deploying Nonafluve MVP contracts...");
 
   // 1. Deploy AgentRegistry
   const AgentRegistry = await hre.ethers.getContractFactory("AgentRegistry");
@@ -232,7 +232,7 @@ async function main() {
 - Create: `contracts/ReputationLedger.sol`
 - Modify: `contracts/AgentRegistry.sol` (简化 reputation 字段)
 - Modify: `scripts/deploy.js`
-- Modify: `frontend/src/hooks/useDjinniContracts.js`
+- Modify: `frontend/src/hooks/useNonafluveContracts.js`
 
 **Step 1: 创建 ReputationLedger 合约**
 
@@ -415,7 +415,7 @@ contract ReputationLedger is Ownable, ReentrancyGuard {
 **Files:**
 - Modify: `contracts/AgentRegistry.sol`
 - Modify: `frontend/src/App.js` (UI 更新)
-- Modify: `frontend/src/hooks/useDjinniContracts.js`
+- Modify: `frontend/src/hooks/useNonafluveContracts.js`
 
 **Step 1: 扩展 Agent Struct**
 
@@ -487,7 +487,7 @@ function getEnhancedAgent(address _agent) external view returns (
 **Files:**
 - Create: `frontend/src/engine/MatchingEngine.js`
 - Modify: `frontend/src/App.js`
-- Modify: `frontend/src/hooks/useDjinniContracts.js`
+- Modify: `frontend/src/hooks/useNonafluveContracts.js`
 
 **Step 1: 创建 MatchingEngine.js**
 
@@ -717,16 +717,16 @@ contract TaskMarket is Ownable, ReentrancyGuard {
 
 ## 6. 前端更新
 
-### 6.1 更新 useDjinniContracts.js
+### 6.1 更新 useNonafluveContracts.js
 
 **Files:**
-- Modify: `frontend/src/hooks/useDjinniContracts.js`
+- Modify: `frontend/src/hooks/useNonafluveContracts.js`
 - Modify: `frontend/src/App.js`
 
 **Step 1: 更新 hooks**
 
 ```javascript
-// frontend/src/hooks/useDjinniContracts.js
+// frontend/src/hooks/useNonafluveContracts.js
 import { useState, useEffect } from 'react';
 import { ethers } from 'ethers';
 
@@ -734,7 +734,7 @@ const AGENT_REGISTRY_ABI = [...]; // 需要更新包含新方法
 const ESCROW_VAULT_ABI = [...]; // 新增
 const TASK_MARKET_ABI = [...]; // 更新
 
-export function useDjinniContracts(agentRegistryAddress, taskMarketAddress, escrowVaultAddress) {
+export function useNonafluveContracts(agentRegistryAddress, taskMarketAddress, escrowVaultAddress) {
   const [agentRegistry, setAgentRegistry] = useState(null);
   const [taskMarket, setTaskMarket] = useState(null);
   const [escrowVault, setEscrowVault] = useState(null);

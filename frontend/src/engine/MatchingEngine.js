@@ -1,5 +1,5 @@
 /**
- * Dynamic Task Routing Engine for Djinni
+ * Dynamic Task Routing Engine for Nonafluve
  * Implements multi-factor scoring:
  * MatchScore = α×(1-NormalizedBid) + β×NormalizedRepu + γ×CapabilityMatch + δ×QoSScore
  */
