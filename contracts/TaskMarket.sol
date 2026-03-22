@@ -4,9 +4,11 @@ pragma solidity ^0.8.19;
 import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
 import "./AgentRegistry.sol";
+import "./EscrowVault.sol";
 
 contract TaskMarket is Ownable, ReentrancyGuard {
     AgentRegistry public agentRegistry;
+    EscrowVault public escrowVault;
 
     enum TaskStatus {
         Open,
@@ -31,6 +33,7 @@ contract TaskMarket is Ownable, ReentrancyGuard {
         uint256 agentBid;
         string resultHash;
         uint256 createdAt;
+        uint256 escrowId;
     }
 
     struct Bid {
@@ -44,19 +47,27 @@ contract TaskMarket is Ownable, ReentrancyGuard {
     mapping(uint256 => mapping(address => bool)) public hasBid;
 
     uint256 public taskCount;
-    uint256 public platformFeePercent = 250; // 2.5%
 
-    event TaskCreated(uint256 indexed taskId, address indexed creator, uint256 budget);
+    event TaskCreated(uint256 indexed taskId, address indexed creator, uint256 budget, uint256 escrowId);
     event BidPlaced(uint256 indexed taskId, address indexed agent, uint256 bidAmount);
     event TaskAssigned(uint256 indexed taskId, address indexed agent);
     event TaskSubmitted(uint256 indexed taskId, string resultHash);
     event TaskCompleted(uint256 indexed taskId, address indexed agent, uint256 payout);
     event TaskCancelled(uint256 indexed taskId);
     event TaskDisputed(uint256 indexed taskId);
+    event EscrowVaultSet(address indexed escrowVault);
 
-    constructor(address _agentRegistry) {
+    constructor(address _agentRegistry, address _escrowVault) {
         require(_agentRegistry != address(0), "Invalid registry address");
+        require(_escrowVault != address(0), "Invalid escrow vault address");
         agentRegistry = AgentRegistry(_agentRegistry);
+        escrowVault = EscrowVault(_escrowVault);
+    }
+
+    function setEscrowVault(address _escrowVault) external onlyOwner {
+        require(_escrowVault != address(0), "Invalid escrow vault address");
+        escrowVault = EscrowVault(_escrowVault);
+        emit EscrowVaultSet(_escrowVault);
     }
 
     function createTask(
@@ -84,10 +95,19 @@ contract TaskMarket is Ownable, ReentrancyGuard {
             assignedAgent: address(0),
             agentBid: 0,
             resultHash: "",
-            createdAt: block.timestamp
+            createdAt: block.timestamp,
+            escrowId: 0
         });
 
-        emit TaskCreated(taskId, msg.sender, _budget);
+        // Create escrow for this task
+        uint256 escrowId = escrowVault.createEscrow{value: msg.value}(
+            taskId,
+            payable(msg.sender),
+            payable(address(0)) // agent set on assign
+        );
+        tasks[taskId].escrowId = escrowId;
+
+        emit TaskCreated(taskId, msg.sender, _budget, escrowId);
         return taskId;
     }
 
@@ -161,15 +181,13 @@ contract TaskMarket is Ownable, ReentrancyGuard {
         require(msg.sender == task.creator, "Not task creator");
         require(task.status == TaskStatus.Submitted, "Task not submitted");
 
-        uint256 fee = (task.agentBid * platformFeePercent) / 10000;
-        uint256 payout = task.agentBid - fee;
-
-        payable(task.assignedAgent).transfer(payout);
+        // Release escrow to agent
+        escrowVault.releaseEscrow(task.escrowId);
+        
         task.status = TaskStatus.Completed;
+        agentRegistry.recordTaskCompletion(task.assignedAgent, task.agentBid, 0);
 
-        agentRegistry.recordTaskCompletion(task.assignedAgent, payout);
-
-        emit TaskCompleted(_taskId, task.assignedAgent, payout);
+        emit TaskCompleted(_taskId, task.assignedAgent, task.agentBid);
     }
 
     function cancelTask(uint256 _taskId) external nonReentrant {
@@ -177,7 +195,8 @@ contract TaskMarket is Ownable, ReentrancyGuard {
         require(msg.sender == task.creator, "Not task creator");
         require(task.status == TaskStatus.Open || task.status == TaskStatus.Bidding, "Cannot cancel");
 
-        payable(task.creator).transfer(task.budget);
+        // Refund escrow to requester
+        escrowVault.refundEscrow(task.escrowId);
         task.status = TaskStatus.Cancelled;
 
         emit TaskCancelled(_taskId);
@@ -189,6 +208,7 @@ contract TaskMarket is Ownable, ReentrancyGuard {
         require(task.status == TaskStatus.Submitted, "Cannot dispute");
 
         task.status = TaskStatus.Disputed;
+        escrowVault.disputeEscrow(task.escrowId);
         emit TaskDisputed(_taskId);
     }
 
@@ -197,14 +217,12 @@ contract TaskMarket is Ownable, ReentrancyGuard {
         require(task.status == TaskStatus.Disputed, "Not disputed");
 
         if (_favorAgent) {
-            uint256 fee = (task.agentBid * platformFeePercent) / 10000;
-            uint256 payout = task.agentBid - fee;
-            payable(task.assignedAgent).transfer(payout);
+            escrowVault.releaseEscrow(task.escrowId);
             task.status = TaskStatus.Completed;
-            agentRegistry.recordTaskCompletion(task.assignedAgent, payout);
-            emit TaskCompleted(_taskId, task.assignedAgent, payout);
+            agentRegistry.recordTaskCompletion(task.assignedAgent, task.agentBid, 0);
+            emit TaskCompleted(_taskId, task.assignedAgent, task.agentBid);
         } else {
-            payable(task.creator).transfer(task.budget);
+            escrowVault.refundEscrow(task.escrowId);
             task.status = TaskStatus.Cancelled;
             emit TaskCancelled(_taskId);
         }
@@ -214,8 +232,7 @@ contract TaskMarket is Ownable, ReentrancyGuard {
         return tasks[_taskId];
     }
 
-    function setPlatformFee(uint256 _feePercent) external onlyOwner {
-        require(_feePercent <= 1000, "Fee too high");
-        platformFeePercent = _feePercent;
+    function getTaskEscrowId(uint256 _taskId) external view returns (uint256) {
+        return tasks[_taskId].escrowId;
     }
 }

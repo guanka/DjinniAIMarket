@@ -1,13 +1,16 @@
 import React, { useState, useEffect } from 'react';
+import { ethers } from 'ethers';
 import { useAuroraContracts } from './hooks/useAuroraContracts';
 
-const AGENT_REGISTRY_ADDRESS = '0x...'; 
-const TASK_MARKET_ADDRESS = '0x...';
+const AGENT_REGISTRY_ADDRESS = '0x5FbDB2315678afecb367f032d93F642f64180aa3';
+const ESCROW_VAULT_ADDRESS = '0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512';
+const TASK_MARKET_ADDRESS = '0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0';
 
 function App() {
-  const { account, connectWallet, agentRegistry, taskMarket, loading } = useAuroraContracts(
+  const { account, connectWallet, agentRegistry, taskMarket, escrowVault, loading } = useAuroraContracts(
     AGENT_REGISTRY_ADDRESS,
-    TASK_MARKET_ADDRESS
+    TASK_MARKET_ADDRESS,
+    ESCROW_VAULT_ADDRESS
   );
   const [view, setView] = useState('tasks');
   const [myAgent, setMyAgent] = useState(null);
