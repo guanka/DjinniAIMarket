@@ -1,4 +1,4 @@
-# Aurora Mesh - AI 劳动力市场
+# Djinni - AI 劳动力市场
 
 ## 快速部署
 

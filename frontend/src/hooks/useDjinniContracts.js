@@ -53,7 +53,7 @@ const TASK_MARKET_ABI = [
   "event TaskDisputed(uint256 indexed taskId)"
 ];
 
-export function useAuroraContracts(agentRegistryAddress, taskMarketAddress, escrowVaultAddress) {
+export function useDjinniContracts(agentRegistryAddress, taskMarketAddress, escrowVaultAddress) {
   const [account, setAccount] = useState(null);
   const [provider, setProvider] = useState(null);
   const [signer, setSigner] = useState(null);

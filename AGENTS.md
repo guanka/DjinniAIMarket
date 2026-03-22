@@ -1,5 +1,5 @@
-# AGENTS.md - Aurora Mesh 开发指南
-
+# AGENTS.md - Djinni 开发指南
+## 用中文开发与思考
 ## 开发命令
 
 ### 智能合约
@@ -104,7 +104,7 @@ import React, { useState, useEffect } from 'react';
 import { ethers } from 'ethers';
 
 // 3. 本地模块
-import { useAuroraContracts } from './hooks/useAuroraContracts';
+import { useDjinniContracts } from './hooks/useDjinniContracts';
 ```
 
 ### 组件结构

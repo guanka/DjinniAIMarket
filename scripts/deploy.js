@@ -4,7 +4,7 @@ async function main() {
   const [deployer] = await hre.ethers.getSigners();
   const ownerAddress = deployer.address;
   
-  console.log("Deploying Aurora Mesh contracts with account:", ownerAddress);
+  console.log("Deploying Djinni contracts with account:", ownerAddress);
 
   const AgentRegistry = await hre.ethers.getContractFactory("AgentRegistry");
   const agentRegistry = await AgentRegistry.deploy();

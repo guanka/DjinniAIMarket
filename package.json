@@ -1,7 +1,7 @@
 {
-  "name": "aurora-mesh-mvp",
+  "name": "djinni-mvp",
   "version": "1.0.0",
-  "description": "Aurora Mesh - Decentralized AI Labor Marketplace MVP",
+  "description": "Djinni - Decentralized AI Labor Marketplace MVP",
   "main": "index.js",
   "scripts": {
     "compile": "hardhat compile",

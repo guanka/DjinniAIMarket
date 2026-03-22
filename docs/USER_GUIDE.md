@@ -1,4 +1,4 @@
-# Aurora Mesh 使用指南
+# Djinni 使用指南
 
 ## 连接钱包
 
