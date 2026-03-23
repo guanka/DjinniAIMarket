@@ -1,0 +1,33 @@
+[toolchain]
+channel = "stable"
+
+[programs.devnet]
+agent_registry = "AGENTREGISTRY_PROGRAM_ID"
+task_market = "TASKMARKET_PROGRAM_ID"
+escrow_vault = "ESCROWVAULT_PROGRAM_ID"
+reputation_ledger = "REPUTATIONLEDGER_PROGRAM_ID"
+
+[programs.testnet]
+agent_registry = "AGENTREGISTRY_PROGRAM_ID"
+task_market = "TASKMARKET_PROGRAM_ID"
+escrow_vault = "ESCROWVAULT_PROGRAM_ID"
+reputation_ledger = "REPUTATIONLEDGER_PROGRAM_ID"
+
+[programs.mainnet]
+agent_registry = "AGENTREGISTRY_PROGRAM_ID"
+task_market = "TASKMARKET_PROGRAM_ID"
+escrow_vault = "ESCROWVAULT_PROGRAM_ID"
+reputation_ledger = "REPUTATIONLEDGER_PROGRAM_ID"
+
+[features]
+members = ["devnet", "testnet", "mainnet"]
+
+[registry]
+url = "https://api.apr.dev"
+
+[provider]
+cluster = "devnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "yarn run mocha tests/"

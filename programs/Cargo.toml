@@ -1,0 +1,20 @@
+[package]
+name = "nonafluve"
+version = "0.1.0"
+description = "Nonafluve - Decentralized AI Labor Marketplace on Solana"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+no-entrypoint = []
+
+[dependencies]
+anchor-lang = "0.28.0"
+anchor-spl = "0.28.0"
+solana-program = "1.16.0"
+thiserror = "1.0"
+
+[dev-dependencies]
+solana-program-test = "1.16.0"

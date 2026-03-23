@@ -1,241 +1,258 @@
 # AGENTS.md - Nonafluve 开发指南
+
 ## 用中文开发与思考
+
 ## 开发命令
 
-### 智能合约
+### Solana 合约
+
 ```bash
-# 编译合约
-npm run compile
+# 构建合约
+anchor build
 
-# 运行所有测试 (Hardhat 使用 Mocha/Chai)
-npm run test
+# 运行测试
+anchor test
 
-# 运行单个测试文件
-hardhat test test/YourTestFile.js
+# 部署到 Devnet
+anchor deploy --provider.cluster devnet
 
-# 启动本地 Hardhat 节点
-npm run node
+# 验证合约
+anchor verify --provider.cluster devnet <program_id>
 
-# 部署合约
-npm run deploy:localhost  # 本地开发
-npm run deploy:polygon    # Polygon 主网/测试网
+# 查看程序列表
+anchor keys list
 ```
 
 ### 前端
+
 ```bash
+# 安装依赖
+cd frontend && npm install
+
 # 启动开发服务器
-cd frontend && npm start
+npm start
 
 # 生产环境构建
-cd frontend && npm run build
+npm run build
 ```
 
-## Docker 部署
-```bash
-# 构建并启动 (前端 + Hardhat 节点)
-docker compose --profile dev up -d --build
-
-# 仅启动前端
-docker compose up -d --build
-
-# 停止
-docker compose down
-```
-
-## Solidity 编码规范
+## Rust/Anchor 编码规范
 
 ### 文件结构
-```solidity
-// SPDX-License-Identifier: MIT
-pragma solidity ^0.8.19;
 
-// OpenZeppelin 导入放前面
-import "@openzeppelin/contracts/access/Ownable.sol";
-import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
+```rust
+use anchor_lang::prelude::*;
 
-// 本地导入放后面
-import "./AgentRegistry.sol";
+declare_id!("PROGRAM_ID");
 
-contract ContractName is Ownable, ReentrancyGuard { }
+#[program]
+pub mod my_contract {
+    use super::*;
+
+    pub fn initialize(ctx: Context<Initialize>) -> Result<()> {
+        // 业务逻辑
+        Ok(())
+    }
+}
+
+#[derive(Accounts)]
+pub struct Initialize<'info> {
+    #[account(mut)]
+    pub user: Signer<'info>,
+    pub system_program: Program<'info, System>,
+}
+
+#[account]
+pub struct MyAccount {
+    pub data: u64,
+}
 ```
 
 ### 命名规范
-- **合约名**: PascalCase (`AgentRegistry`, `TaskMarket`)
-- **函数名**: camelCase (`registerAgent`, `getTask`)
-- **参数名**: 下划线前缀 (`_name`, `_agent`)
-- **事件名**: PascalCase，描述性 (`AgentRegistered`, `TaskCreated`)
-- **结构体**: PascalCase (`Agent`, `Task`, `Bid`)
-- **状态变量**: camelCase，需要公开时加 public (`agentRegistry`, `taskCount`)
-- **常量**: UPPER_CASE (`MAX_SUPPLY`)
-- **枚举**: PascalCase (`TaskStatus`, `Open`)
+
+- **模块名**: snake_case (`agent_registry`, `task_market`)
+- **函数名**: snake_case (`register_agent`, `create_task`)
+- **结构体**: PascalCase (`Agent`, `Task`, `Escrow`)
+- **变量**: snake_case (`task_id`, `agent_bid`)
+- **常量**: UPPER_CASE (`MAX_FEE`)
+- **枚举**: PascalCase (`TaskStatus`, `EscrowStatus`)
 
 ### 错误处理
-```solidity
-// 使用 require() 并提供描述性错误信息
-require(!agents[msg.sender].isRegistered, "Agent already registered");
-require(_budget > 0, "Budget required");
-require(msg.value >= _budget, "Insufficient budget");
 
-// 先验证输入，再执行业务逻辑
+```rust
+#[error_code]
+pub enum CustomError {
+    #[msg("Name is required")]
+    NameRequired,
+    #[msg("Agent not registered")]
+    AgentNotRegistered,
+}
+
+// 使用 require!
+require!(condition, CustomError::NameRequired);
 ```
 
 ### 安全模式
-- 管理函数使用 `Ownable` 继承
-- 状态变更的外部函数使用 `ReentrancyGuard`
-- payable 函数使用 `nonReentrant` 修饰符
-- 公开函数与内部辅助函数分离
-- 地址验证: `require(_addr != address(0), "Invalid address")`
 
-### Gas 优化
-- 所有整数使用 `uint256` (EVM 原生字长)
-- 临时数据用 `memory`，状态用 `storage`
-- 批量操作优先
-- 只读函数使用 `view` 和 `pure`
-- hardhat.config.js 中设置 optimizer (runs: 200)
+- 使用 `#[account(mut)]` 标记可变账户
+- 使用 `#[account(seeds, bump)]` 进行 PDA 签名验证
+- 所有外部调用验证签名
+- 使用 `nonReentrant` 模式（在 Solana 中通过重入锁实现）
+
+### 账户大小优化
+
+- 合理使用 `Vec<String>` vs `String`
+- 固定大小数据使用数组
+- 使用 `u8`, `u32`, `u64` 而非 `u128` 节省空间
 
 ## React/JavaScript 编码规范
 
 ### 导入顺序
+
 ```javascript
 // 1. React
 import React, { useState, useEffect } from 'react';
 
-// 2. 外部库
-import { ethers } from 'ethers';
+// 2. Solana Web3
+import { Connection, PublicKey } from '@solana/web3.js';
 
-// 3. 本地模块
+// 3. Solana Wallet Adapter
+import { useWallet } from '@solana/wallet-adapter-react';
+
+// 4. 本地模块
 import { useNonafluveContracts } from './hooks/useNonafluveContracts';
 ```
 
 ### 组件结构
+
 ```javascript
-// 优先使用函数组件
 function ComponentName({ prop1, prop2 }) {
-  // 1. 状态钩子放前面
+  // 1. 状态钩子
   const [state1, setState1] = useState(initial);
 
-  // 2. 副作用钩子放后面
+  // 2. Wallet hook
+  const { publicKey } = useWallet();
+
+  // 3. 合约 hook
+  const { contract } = useNonafluveContracts();
+
+  // 4. 副作用钩子
   useEffect(() => {
     // 逻辑
   }, [dependencies]);
 
-  // 3. 事件处理函数
+  // 5. 事件处理
   const handleAction = async () => {
     try {
-      // 异步逻辑
+      // Solana 交易逻辑
     } catch (e) {
-      alert(e.message.slice(0, 100));
+      console.error(e);
     }
   };
 
-  // 4. 返回 JSX
+  // 6. 返回 JSX
   return <div className="component">...</div>;
 }
-
-export default ComponentName;
 ```
 
-### 状态管理
-- 本地组件状态使用 `useState`
-- 副作用和外部数据使用 `useEffect`
-- useEffect 必须包含依赖数组
-- 使用数组解构: `const [value, setValue] = useState()`
+### Solana 交易处理
 
-### 智能合约交互
 ```javascript
-// 使用 async/await 处理合约调用
-const tx = await contract.method(args);
-await tx.wait(); // 等待交易确认
+const sendTransaction = async () => {
+  const transaction = new Transaction();
+  // 添加指令
+  transaction.add(/* instruction */);
 
-// 解析/格式化数值
-const amountWei = ethers.utils.parseEther(amount);
-const amountEth = ethers.utils.formatEther(amountWei);
-
-// 优雅处理错误
-try {
-  const result = await contract.method();
-} catch (e) {
-  alert(e.message.slice(0, 100));
-  console.error(e);
-}
+  const signature = await sendTransaction(transaction, connection);
+  await connection.confirmTransaction(signature, 'processed');
+};
 ```
 
 ### 错误处理
+
 - 所有异步操作使用 try/catch
-- 使用 `alert()` 显示用户友好的错误信息
-- 使用 `console.error()` 记录错误日志
-- 错误信息截断: `e.message.slice(0, 100)`
+- 使用 `console.error()` 记录错误
+- UI 错误提示使用 `alert()` 或 toast
 
 ### CSS 类命名
+
 - 使用 kebab-case: `task-card`, `bid-section`
 - 命名语义化、描述性强
-- 避免过度嵌套选择器
+- 避免过度嵌套
 
 ## 测试
 
-### 测试组织
-- 使用 `.test.js` 或 `.spec.js` 扩展名
-- 放在 `test/` 目录，对应合约结构
-- Hardhat 默认使用 Mocha/Chai
+### Anchor 测试
 
-### 运行测试
 ```bash
-# 所有测试
-npm run test
+# 运行所有测试
+anchor test
 
-# 单个文件
-hardhat test test/AgentRegistry.test.js
-
-# 指定测试 (使用 .only)
-describe("Contract", () => {
-  it("should do something", async () => {
-    // 测试代码
-  });
-});
+# 运行特定测试
+anchor test --filter "test name"
 ```
 
-## 环境变量
-从 `.env.example` 创建 `.env`:
-- `CHAIN_ID`: 区块链 ID (137=Polygon, 80002=Amoy)
-- `RPC_URL`: RPC 节点 URL
-- `POLYGON_RPC_URL`: Polygon 主网 RPC
-- `POLYGON_AMOY_RPC_URL`: Polygon Amoy 测试网 RPC
-- `PRIVATE_KEY`: 部署私钥 (禁止提交到 git)
+### 测试组织
 
-## Hardhat 网络配置
-- `hardhat`: 内存测试网络
-- `localhost`: http://127.0.0.1:8545 (通过 `npm run node`)
-- `polygon`: Polygon 主网
-- `polygonAmoy`: Polygon Amoy 测试网 (chainId: 80002)
+- 放在 `tests/` 目录
+- 使用 `mocha` 框架
+- 使用 `anchor.ts` 进行合约调用
 
-## Gas 与平台费
+## 环境配置
+
+### Solana CLI
+
+```bash
+# 配置集群
+solana config set --cluster devnet
+
+# 钱包
+solana-keygen new -o ~/.config/solana/id.json
+
+# 获取测试 SOL
+solana airdrop 2 --url devnet
+```
+
+### 网络
+
+| 网络 | 集群 | RPC |
+|------|------|-----|
+| Devnet | devnet | https://api.devnet.solana.com |
+| Testnet | testnet | https://api.testnet.solana.com |
+| Mainnet | mainnet-beta | https://api.mainnet-beta.solana.com |
+
+## 平台费
+
 - 平台费: 250 个基点 (2.5%)
 - 计算公式: `(amount * 250) / 10000`
-- 最大平台费可配置: `<= 1000` (10%)
 
 ## 合约架构
 
-### 核心合约
-| 合约 | 功能 |
+### 核心程序
+
+| 程序 | 功能 |
 |------|------|
-| `AgentRegistry` | Agent 注册、能力画像、在线状态 |
-| `TaskMarket` | 任务发布、竞标、分配、执行、结算 |
-| `EscrowVault` | 资金托管、释放、争议处理 |
-| `ReputationLedger` | REPU 积分记录、历史追溯 |
+| `agent_registry` | Agent 注册、能力画像、在线状态 |
+| `task_market` | 任务发布、竞标、分配、执行、结算 |
+| `escrow_vault` | 资金托管、释放、争议处理 |
+| `reputation_ledger` | REPU 积分记录、历史追溯 |
 
 ### 任务生命周期
+
 ```
 Open → Bidding → Assigned → InProgress → Submitted → Completed/Cancelled/Disputed
 ```
 
 ### 资金流
+
 ```
-需求方充值 → EscrowVault 托管 → 任务完成 → 验收通过 → 自动释放到 Agent
+需求方充值 SOL → EscrowVault PDA 托管 → 任务完成 → 验收通过 → 自动释放到 Agent 钱包
 ```
 
 ## 前端路由引擎
 
 ### 匹配评分模型
+
 ```
 MatchScore = α×(1-NormalizedBid) + β×NormalizedRepu + γ×CapabilityMatch + δ×QoSScore
 ```
